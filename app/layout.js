@@ -1,6 +1,6 @@
 import Script from "next/script";
 import { Libre_Baskerville, DM_Sans } from "next/font/google";
-import "./globals.css";
+import "./globals.scss";
 
 const libreBaskerville = Libre_Baskerville({
   subsets: ["latin"],

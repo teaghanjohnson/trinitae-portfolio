@@ -504,3 +504,16 @@ rgb(232, 231, 226);
   color: #2a3132;
   text-align: left;
 }
+
+.card-img {
+  display: block;
+  width: 60%;
+  height: 300px;
+  border-radius: inherit;
+  object-position: center center;
+  object-fit: cover;
+  margin: 200px auto;
+}
+
+.role {
+}

@@ -9,9 +9,10 @@ body {
   cursor:
     url("/cursor-star.png") 15 15,
     auto;
-  background: #fdf3f8; /* light, almost-white pink */
-  /* */
+  background: var(--bg-page), #fdf3f8; /* light, almost-white pink */
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
 }
+/* Project Colour Schemes*/
 
 /* Keep the star cursor everywhere, even over elements whose JS sets grab/pointer */
 *,
@@ -296,7 +297,7 @@ rgb(247, 156, 172);
   text-align: center;
   text-decoration: none;
   text-transform: none;
-  width: 550px;
+  width: 600px;
   margin: 0 auto 15px;
 }
 
@@ -503,17 +504,37 @@ rgb(232, 231, 226);
   line-height: 1.3em;
   color: #2a3132;
   text-align: left;
+  margin-left: 220px;
 }
 
 .card-img {
   display: block;
-  width: 60%;
+  width: 70%;
   height: 300px;
   border-radius: inherit;
   object-position: center center;
   object-fit: cover;
-  margin: 200px auto;
+  margin: 80px auto;
+  border: 1px solid #ffff81;
+  border-radius: 9px;
 }
 
 .role {
+  margin-top: -15px;
+  margin-left: 220px;
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: -10px;
+  }
+
+  > div:nth-child(4) {
+    font-size: 18px;
+    width: 85%;
+  }
 }

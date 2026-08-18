@@ -1,0 +1,506 @@
+html,
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden; /* the wheel drives the ring scroll; no native page scroll */
+  cursor:
+    url("/cursor-star.png") 15 15,
+    auto;
+  background: #fdf3f8; /* light, almost-white pink */
+  /* */
+}
+
+/* Keep the star cursor everywhere, even over elements whose JS sets grab/pointer */
+*,
+*::before,
+*::after {
+  cursor:
+    url("/cursor-star.png") 15 15,
+    auto !important;
+}
+
+.small-logo {
+  height: 75px;
+  width: 55px;
+  transition: transform 0.25s ease;
+}
+.small-logo:hover {
+  transform: scale(1.15);
+}
+
+.topnav {
+  position: fixed;
+  top: 40px;
+  left: 56px;
+  right: 48px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+.topnav .brand {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #111;
+  text-decoration: none;
+}
+.topnav .navlinks {
+  display: flex;
+  gap: clamp(28px, 4vw, 60px);
+  justify-content: flex-end;
+}
+.topnav .navlinks a {
+  position: relative;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: #111;
+  text-decoration: none;
+  padding: 2px 0;
+  transition: opacity 0.25s ease;
+  cursor:
+    url("/cursor-star-white.png") 15 15,
+    auto !important;
+}
+/* animated underline that grows from the left on hover */
+.topnav .navlinks a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1.5px;
+  background: #111;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.topnav .navlinks a:hover::after {
+  transform: scaleX(1);
+}
+.topnav .navlinks a:hover {
+  opacity: 0.55;
+}
+
+a,
+a:hover {
+  color: #111;
+}
+
+.container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 200; /* logo layer sits at the rings' mid-depth so near cards paint
+                   in front and far cards behind (see logo3d-spiral.js) */
+  width: 90vw;
+  height: 90vh;
+  max-width: 90vh;
+  max-height: 90vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.carousel .flair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28%;
+  height: 28%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #3b82f6;
+  color: #fff;
+  font:
+    700 3rem system-ui,
+    sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+/* filler colors, just so each card is distinguishable while confirming the carousel spins */
+.carousel .flair:nth-child(1) {
+  background: #3b82f6;
+}
+.carousel .flair:nth-child(2) {
+  background: #06b6d4;
+}
+.carousel .flair:nth-child(3) {
+  background: #8b5cf6;
+}
+.carousel .flair:nth-child(4) {
+  background: #f59e0b;
+}
+.carousel .flair:nth-child(5) {
+  background: #ef4444;
+}
+.carousel .flair:nth-child(6) {
+  background: #10b981;
+}
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 80%;
+  perspective: 800px;
+  transform-style: preserve-3d;
+  transform: rotateX(-20deg);
+}
+h4 {
+  color: var(--mid);
+  position: relative;
+  width: 100%;
+  left: 0;
+  right: 0;
+  bottom: 1rem;
+  text-align: center;
+  pointer-events: none;
+  padding: 0px 8px;
+  box-sizing: border-box;
+}
+
+svg {
+  overflow: visible;
+  height: 100%;
+  width: 100%;
+}
+
+path {
+  stroke-width: 2;
+  stroke: var(--light);
+}
+#hippo,
+#elephant,
+#star {
+  visibility: hidden;
+}
+
+@media (max-width: 350px) or (max-height: 350px) {
+  .container h4 {
+    display: none;
+  }
+}
+
+.logo3d {
+  /* Lives INSIDE .carousel now, sharing its preserve-3d space with the flair
+     cards, sitting at the orbit's mid-depth (set by logo3d.js, which also
+     compensates the scale for perspective foreshortening at that depth).
+     That way the browser's native 3D compositing - not manual z-index -
+     decides whether a given card paints in front of or behind the logo,
+     based on where it actually is in its rotation. */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 380px;
+  height: 380px;
+  max-width: 55vw;
+  max-height: 55vw;
+  cursor: pointer; /* signal the logo is clickable before the reveal */
+  touch-action: pan-y;
+}
+.logo3d:active {
+  cursor: grabbing;
+}
+.logo3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.w-body {
+  width: 100%;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+/* On the works page the nav lives inside the scroll container, so it should
+   scroll away with the rest of the content instead of staying pinned. */
+.w-body .topnav {
+  position: static;
+  margin-left: 33px;
+  margin-right: 25px;
+}
+
+.works-title {
+  padding-top: 50px;
+  text-align: center;
+  margin-bottom: 20px;
+  font-family: var(--font-libre-baskerville), serif;
+  color: rgb(247, 156, 172);
+  /*
+rgb(212, 229, 255);
+rgb(247, 156, 172);
+}
+  */
+  font-style: italic;
+  font-size: 80px;
+  font-feature-settings:
+    "dlig" on,
+    "frac" on,
+    "sups" on,
+    "sinf" on;
+}
+
+.page-title {
+  padding-top: 150px;
+  text-align: center;
+  margin-bottom: 20px;
+  font-family: var(--font-libre-baskerville), serif;
+  color: rgb(247, 156, 172);
+  /*
+rgb(212, 229, 255);
+rgb(247, 156, 172);
+}
+  */
+  font-style: italic;
+  font-size: 50px;
+  font-feature-settings:
+    "dlig" on,
+    "frac" on,
+    "sups" on,
+    "sinf" on;
+}
+
+.works-description {
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.2px;
+  line-height: 1.3em;
+  color: #807c7c;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  margin-bottom: 15px;
+}
+
+.page-description {
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.2px;
+  line-height: 1.3em;
+  color: #807c7c;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  width: 550px;
+  margin: 0 auto 15px;
+}
+
+.buttons {
+  cursor: pointer;
+  flex-flow: row;
+  place-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  width: min-content;
+  height: min-content;
+  padding: 8px 16px;
+  display: flex;
+  position: relative;
+  margin: 0 auto;
+}
+.buttons > * {
+  background-color: rgb(224, 222, 218);
+  border-radius: 8px;
+  border: none;
+  opacity: 1;
+  will-change: auto;
+  font-size: 16px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
+}
+
+.buttons > *:hover {
+  background-color: rgb(192, 189, 189);
+}
+
+.all-btn {
+  width: 70px;
+}
+.branding-btn {
+  width: 100px;
+}
+.social-btn {
+  width: 200px;
+}
+
+.logo-btn {
+  width: 120px;
+}
+
+.creative-btn {
+  width: 180px;
+}
+
+.graphic-btn {
+  width: 160px;
+}
+
+.concept-btn {
+  width: 180px;
+}
+
+.card-pic {
+  display: block;
+  width: 100%;
+  height: 200px;
+  border-radius: inherit;
+  object-position: center center;
+  object-fit: cover;
+}
+
+.card-title {
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
+  font-size: 36px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3em;
+  color: #2a3132;
+  text-align: left;
+  text-transform: none;
+  margin-top: -20;
+  margin-bottom: -30;
+}
+
+.card-desc {
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
+  color: #807c7c;
+}
+
+.type-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.type-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 50px;
+}
+
+.type {
+  background-color: rgb(42, 49, 50);
+  color: white;
+  padding: 5px 14px 6px 14px;
+  border-radius: 20px;
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
+}
+
+.works-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin-left: 150px;
+  margin-right: 150px;
+  margin-bottom: 500px;
+}
+
+.work-card {
+  box-sizing: border-box;
+  flex: 0 0 calc(50% - 12px);
+  cursor: pointer;
+  flex-flow: column;
+  gap: 40px;
+  width: 504px;
+  height: min-content;
+  padding: 20px;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: rgb(225, 239, 249);
+  text-decoration: none;
+}
+/*
+rgb(212, 229, 255);
+
+#f6d8de;
+rgb(232, 231, 226);
+*/
+.contact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.contact > div:first-child {
+  font-family:
+    var(--font-libre-baskerville), "Libre Baskerville Placeholder", serif;
+  font-size: 64px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -2px;
+  line-height: 1.2em;
+  color: #2a3132;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  text-align: center;
+  width: 600px;
+}
+
+.contact > div:nth-of-type(2) {
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
+  margin-top: 13px;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.2px;
+  line-height: 1.3em;
+  color: #807c7c;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+}
+
+.email-container,
+.linked-container {
+  cursor: pointer;
+  display: flex;
+  flex-flow: row;
+  place-content: center flex-start;
+  align-items: center;
+  gap: 40px;
+  width: 500px;
+  height: min-content;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background-color: rgb(224, 222, 218);
+  text-decoration: none;
+  opacity: 1;
+  position: relative;
+  overflow: visible;
+  margin-top: 15px;
+}
+
+.overview {
+  font-family: var(--font-dm-sans), "DM Sans Placeholder", sans-serif;
+  font-size: 36px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3em;
+  color: #2a3132;
+  text-align: left;
+}
